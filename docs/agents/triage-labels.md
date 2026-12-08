@@ -28,4 +28,4 @@ A GitHub issue is also a queue an unattended agent picks from, which the local f
 
 ## The rule an agent picks work by
 
-An unattended agent may pick up an issue only when it carries `ready-for-agent` **and** `risk:low` and carries none of `needs-info`, `ready-for-human`, `agent:wip`. Everything else waits for a human. It never touches a `dependabot/` branch or pull request, and it never merges.
+An unattended agent may pick up an issue only when it carries `ready-for-agent` **and** `risk:low` and carries none of `needs-info`, `ready-for-human`, `agent:wip`. Everything else waits for a human. It never merges.
