@@ -49,14 +49,12 @@ describe("messageProblem", () => {
 });
 
 describe("branchProblem", () => {
-  it.each([
-    "feat/month-view",
-    "fix/digest-quota-month",
-    "chore/update-next-16.4",
-    "dependabot/github_actions/actions-1a2b3c",
-  ])("accepts %s", (branch) => {
-    expect(branchProblem(branch)).toBeNull();
-  });
+  it.each(["feat/month-view", "fix/digest-quota-month", "chore/update-next-16.4"])(
+    "accepts %s",
+    (branch) => {
+      expect(branchProblem(branch)).toBeNull();
+    },
+  );
 
   it.each([
     ["main", "the protected branch"],
@@ -65,6 +63,7 @@ describe("branchProblem", () => {
     ["feat/Month_View", "not kebab-case"],
     ["feat/", "no topic"],
     ["feat/month/view", "nested"],
+    ["dependabot/github_actions/actions-1a2b3c", "a bot branch"],
   ])("refuses %s (%s)", (branch) => {
     expect(branchProblem(branch)).toEqual(expect.any(String));
   });

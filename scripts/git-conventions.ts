@@ -47,7 +47,6 @@ export function branchProblem(branch: string): string | null {
   if (branch === PROTECTED_BRANCH) {
     return `${PROTECTED_BRANCH} only changes through a pull request; work on a branch.`;
   }
-  if (branch.startsWith("dependabot/")) return null;
   if (!BRANCH.test(branch)) {
     return `It must read <type>/<short-kebab-case-topic>, where type is one of ${TYPES.join(", ")}.`;
   }

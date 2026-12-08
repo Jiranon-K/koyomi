@@ -55,7 +55,7 @@ The type is one from the table below. Lowercase letters, digits, `-` and `.` onl
 | `test`     | Tests only                                              |
 | `style`    | Formatting only (Prettier); not visual design           |
 | `build`    | Dependencies and the build system                       |
-| `ci`       | The CI workflow and Dependabot                          |
+| `ci`       | The CI workflow                                         |
 | `chore`    | Tooling, hooks, scripts and other maintenance           |
 | `revert`   | Reverting an earlier commit                             |
 

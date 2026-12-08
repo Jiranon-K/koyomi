@@ -23,7 +23,7 @@ An anime airing tracker with LINE reminders in Thai time (spec: `docs/specs/koyo
 - `src/components` and `src/lib` must not import from `src/features` or `src/app` (lint-enforced). Features may import shared code, never the reverse.
 - `bunfig.toml` installs exact versions that are at least 3 days old. Do not lower the cooldown to get a fresh release.
 
-- CI (Continuous Integration) is `.github/workflows/ci.yml`: audit, `./verify.sh`, then the end-to-end tests, on every push to the default branch and every pull request. Actions are pinned to commit hashes; Dependabot (`.github/dependabot.yml`) proposes weekly grouped updates for the actions only: it cannot read this `bun.lock` (lockfile version 2). Package updates are manual: `bun outdated`, then `bun update <name>`, `bun run audit` and `./verify.sh`.
+- CI (Continuous Integration) is `.github/workflows/ci.yml`: audit, `./verify.sh`, then the end-to-end tests, on every push to the default branch and every pull request. Actions are pinned to commit hashes and updated by hand; there is no Dependabot. Package updates are manual: `bun outdated`, then `bun update <name>`, `bun run audit` and `./verify.sh`.
 - `.github/workflows/pr.yml` runs `conventions` on every pull request (also when its title is edited): the branch name and the title.
 - `main` on GitHub is protected, for the owner too: no direct push, no force push, no deletion; a change needs a pull request with `verify` and `conventions` green. Squash is the only merge method, the pull request title becomes the commit, and the branch is deleted on merge. `git log --first-parent main` is the one-line-per-change history; the work before 2026-10-10 was regrouped that day into one merge per feature.
 
