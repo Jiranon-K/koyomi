@@ -1,0 +1,96 @@
+.art,
+.pinLayer {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.art {
+  z-index: -2;
+  overflow: hidden;
+}
+
+.pinLayer {
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stage {
+  --focus-x: 0.4;
+  --focus-y: 0.35;
+  --stage-width: max(100cqw, 160cqh);
+  --stage-height: max(100cqh, 62.5cqw);
+  position: absolute;
+  left: calc((100cqw - var(--stage-width)) * var(--focus-x));
+  top: calc((100cqh - var(--stage-height)) * var(--focus-y));
+  width: var(--stage-width);
+  height: var(--stage-height);
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    transparent 40%,
+    color-mix(in oklab, var(--scrim) 65%, transparent) 64%,
+    color-mix(in oklab, var(--scrim) 98%, transparent)
+  );
+}
+
+.pin {
+  position: absolute;
+  left: calc(29.5% - 18px);
+  top: calc(29.4% - 79px);
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+  font: 500 12px/16px var(--font-google-sans-code);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  filter: drop-shadow(0 2px 5px color-mix(in oklab, black 27%, transparent));
+  outline: none;
+}
+
+.pin:focus-visible {
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 36px;
+  height: 40px;
+  border-left: 1px solid var(--scrim-foreground);
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 74px;
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: var(--scrim-foreground);
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--scrim-foreground) 40%, transparent);
+}
+
+@media (min-width: 64rem) {
+  .shade {
+    background: linear-gradient(
+      20deg,
+      color-mix(in oklab, var(--scrim) 98%, transparent) 1%,
+      color-mix(in oklab, var(--scrim) 65%, transparent) 23%,
+      transparent 49%
+    );
+  }
+}
+
+.coverShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 32%, rgb(0 0 0 / 20%) 48%, rgb(0 0 0 / 88%) 100%);
+}
