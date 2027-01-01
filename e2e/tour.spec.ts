@@ -68,6 +68,7 @@ test("tour: the whole flow with the fakes, one screenshot per step", async ({ pa
   await tiles.getByRole("button", { name: `Follow ${lantern}` }).click();
   await expect(tiles.getByRole("button", { name: `Unfollow ${lantern}` })).toBeVisible();
   await followBehindTheServer(email, "clockwork-orchard");
+  await followBehindTheServer(email, "salt-and-starlight");
   await followBehindTheServer(email, "harbor-of-paper-cranes");
   await page.reload();
   await expect(tiles.filter({ hasText: lantern }).getByText("Following")).toBeVisible();
@@ -76,8 +77,15 @@ test("tour: the whole flow with the fakes, one screenshot per step", async ({ pa
   await page.getByRole("link", { name: "My week" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "My week" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Following" }).getByRole("listitem")).toHaveCount(
-    2,
+    3,
   );
+  for (const region of ["The week", "Following"]) {
+    await expect(
+      page
+        .getByRole("region", { name: region, exact: true })
+        .getByText("The Lighthouse Keeper's Daughter"),
+    ).toBeVisible();
+  }
   await expect(page.getByRole("region", { name: "Finished" }).getByRole("listitem")).toHaveCount(1);
   await shot(page, "07-dashboard-feature", true);
 

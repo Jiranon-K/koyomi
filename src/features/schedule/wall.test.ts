@@ -9,6 +9,8 @@ function entry(showRoute: string, airAt: string, overrides: Partial<ScheduleEntr
   return {
     showRoute,
     title: showRoute,
+    englishTitle: null,
+    donghua: false,
     coverUrl: null,
     episodeNumber: 1,
     firstEpisodeNumber: null,

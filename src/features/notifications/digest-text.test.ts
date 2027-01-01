@@ -8,6 +8,8 @@ function entry(overrides: Partial<ScheduleEntry> = {}): ScheduleEntry {
   return {
     showRoute: "lantern-street-diaries",
     title: "Lantern Street Diaries",
+    englishTitle: null,
+    donghua: false,
     coverUrl: null,
     episodeNumber: 5,
     firstEpisodeNumber: null,
@@ -21,6 +23,12 @@ function entry(overrides: Partial<ScheduleEntry> = {}): ScheduleEntry {
 describe("episodeLine", () => {
   it("is the Thai air time, the title and the episode number", () => {
     expect(episodeLine(entry())).toBe("22:30 Lantern Street Diaries, episode 5");
+  });
+
+  it("uses the English title when the show has one", () => {
+    expect(episodeLine(entry({ englishTitle: "Diaries of Lantern Street" }))).toBe(
+      "22:30 Diaries of Lantern Street, episode 5",
+    );
   });
 
   it("shows a broadcast after midnight with its Thai clock time", () => {

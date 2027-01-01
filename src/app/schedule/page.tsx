@@ -11,8 +11,10 @@ import { currentSession } from "@/features/auth/session";
 import { FollowButton } from "@/features/follows/follow-button";
 import { followedRoutes } from "@/features/follows/service";
 import { formatDateTime, formatDayDate, formatWeekday } from "@/features/schedule/day-window";
+import { entryKey, showTitles } from "@/features/schedule/episode-label";
 import { SCHEDULE_PATH } from "@/features/schedule/paths";
-import { Cover, PosterWall } from "@/features/schedule/poster-wall";
+import { Cover } from "@/features/schedule/poster-wall";
+import { ScheduleBrowser } from "@/features/schedule/schedule-browser";
 import { cachedWeekSchedule } from "@/features/schedule/sync";
 import { UpNext } from "@/features/schedule/up-next";
 import { posterWall, type WallEntry } from "@/features/schedule/wall";
@@ -29,16 +31,21 @@ export default async function SchedulePage() {
   const wall = posterWall(days, now, new Set(followed));
   const { upNext, today } = wall;
 
-  const action = (entry: WallEntry) =>
-    session ? (
-      <FollowButton showRoute={entry.showRoute} title={entry.title} followed={entry.followed} />
+  const action = (entry: WallEntry) => {
+    const title = showTitles(entry).main;
+    return session ? (
+      <FollowButton showRoute={entry.showRoute} title={title} followed={entry.followed} />
     ) : (
       <Button asChild variant="outline" size="sm">
-        <Link href={signInPathReturningTo(SCHEDULE_PATH)} aria-label={`Follow ${entry.title}`}>
+        <Link href={signInPathReturningTo(SCHEDULE_PATH)} aria-label={`Follow ${title}`}>
           Follow
         </Link>
       </Button>
     );
+  };
+  const actions = Object.fromEntries(
+    wall.days.flatMap((day) => day.entries.map((entry) => [entryKey(entry), action(entry)])),
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -64,7 +71,11 @@ export default async function SchedulePage() {
         >
           {upNext ? (
             <div className="relative aspect-[2/3] w-40 overflow-hidden border border-foreground bg-muted md:w-full">
-              <Cover entry={upNext} sizes="(min-width: 768px) 288px, 160px" eager />
+              <Cover
+                entry={{ coverUrl: upNext.coverUrl, title: showTitles(upNext).main }}
+                sizes="(min-width: 768px) 288px, 160px"
+                eager
+              />
             </div>
           ) : null}
           <div>
@@ -91,7 +102,7 @@ export default async function SchedulePage() {
 
         <div className="mt-12">
           {lastSyncedAt ? (
-            <PosterWall days={wall.days} today={today.day} action={action} />
+            <ScheduleBrowser days={wall.days} today={today.day} actions={actions} />
           ) : (
             <p className="border-t border-foreground py-4 text-muted-foreground">
               The schedule has not been synced yet. Check back soon.

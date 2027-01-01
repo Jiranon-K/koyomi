@@ -2,7 +2,7 @@ import { cn } from "cn";
 import Image from "next/image";
 
 import { dayOfMonth, formatAirTime, formatDayDate, dayLabel, dayLabelShort } from "./day-window";
-import { delayNote, entryKey, episodeLabel } from "./episode-label";
+import { delayNote, entryKey, episodeLabel, showTitles } from "./episode-label";
 import type { ScheduleEntry } from "./service";
 import type { WallDay, WallEntry } from "./wall";
 
@@ -17,7 +17,9 @@ function episodeCount(count: number): string {
   return count === 1 ? "1 episode" : `${count} episodes`;
 }
 
-function DayLinks({ days, today }: { days: readonly WallDay[]; today: string }) {
+type DayLinksProps = { days: readonly WallDay[]; today: string; hideEmptyDays: boolean };
+
+function DayLinks({ days, today, hideEmptyDays }: DayLinksProps) {
   return (
     <nav
       aria-label="Jump to a day"
@@ -26,15 +28,19 @@ function DayLinks({ days, today }: { days: readonly WallDay[]; today: string }) 
     >
       {days.map(({ day, entries }) => {
         const isToday = day === today;
+        const isMissing = hideEmptyDays && entries.length === 0;
         return (
           <a
             key={day}
-            href={`#${dayId(day)}`}
+            href={isMissing ? undefined : `#${dayId(day)}`}
+            role={isMissing ? "link" : undefined}
+            aria-disabled={isMissing || undefined}
             aria-current={isToday ? "date" : undefined}
             aria-label={`${dayLabel(day, today)}, ${formatDayDate(day)}, ${episodeCount(entries.length)}`}
             className={cn(
               "flex flex-col items-center border-l border-border px-0.5 py-2 outline-none first:border-l-0 focus-visible:ring-3 focus-visible:ring-ring/50 sm:items-start sm:px-3",
-              isToday ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+              isToday && "bg-primary text-primary-foreground",
+              !isToday && (isMissing ? "text-muted-foreground" : "hover:bg-muted"),
             )}
           >
             <span className="label-mono max-sm:text-[0.625rem] max-sm:tracking-normal">
@@ -81,6 +87,7 @@ export function Cover({ entry, sizes, eager = false, greyscale = false }: CoverP
 function Tile({ entry, action }: { entry: WallEntry; action?: React.ReactNode }) {
   const delay = delayNote(entry);
   const { aired, followed } = entry;
+  const { main, other } = showTitles(entry);
 
   return (
     <li className="flex flex-col">
@@ -90,7 +97,11 @@ function Tile({ entry, action }: { entry: WallEntry; action?: React.ReactNode })
           followed ? "border-2 border-primary" : "border border-foreground",
         )}
       >
-        <Cover entry={entry} sizes={COVER_SIZES} greyscale={aired} />
+        <Cover
+          entry={{ coverUrl: entry.coverUrl, title: main }}
+          sizes={COVER_SIZES}
+          greyscale={aired}
+        />
         <time
           dateTime={entry.airAt}
           className={cn(
@@ -108,9 +119,11 @@ function Tile({ entry, action }: { entry: WallEntry; action?: React.ReactNode })
           </p>
         ) : null}
       </div>
-      <p className="mt-2 leading-snug">{entry.title}</p>
+      <p className="mt-2 leading-snug">{main}</p>
+      {other ? <p className="text-sm text-muted-foreground">{other}</p> : null}
       <p className="text-sm text-muted-foreground">
         {episodeLabel(entry)}
+        {entry.donghua ? " · Donghua" : null}
         {delay ? ` · ${delay}` : null}
       </p>
       {action ? <div className="mt-auto pt-2">{action}</div> : null}
@@ -121,14 +134,17 @@ function Tile({ entry, action }: { entry: WallEntry; action?: React.ReactNode })
 type PosterWallProps = {
   days: readonly WallDay[];
   today: string;
+  hideEmptyDays?: boolean;
   action?: (entry: WallEntry) => React.ReactNode;
 };
 
-export function PosterWall({ days, today, action }: PosterWallProps) {
+export function PosterWall({ days, today, hideEmptyDays = false, action }: PosterWallProps) {
+  const shown = hideEmptyDays ? days.filter(({ entries }) => entries.length > 0) : days;
+
   return (
     <>
-      <DayLinks days={days} today={today} />
-      {days.map(({ day, entries }) => (
+      <DayLinks days={days} today={today} hideEmptyDays={hideEmptyDays} />
+      {shown.map(({ day, entries }) => (
         <section
           key={day}
           id={dayId(day)}

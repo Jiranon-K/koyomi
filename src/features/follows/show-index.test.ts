@@ -11,6 +11,8 @@ function entry(showRoute: string, airAt: string, delayed = false): ScheduleEntry
   return {
     showRoute,
     title: showRoute,
+    englishTitle: null,
+    donghua: false,
     coverUrl: null,
     episodeNumber: 1,
     firstEpisodeNumber: null,

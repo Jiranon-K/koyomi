@@ -14,6 +14,8 @@ const EPISODE_RETENTION_SECONDS = 30 * 24 * 60 * 60;
 export type ShowDoc = {
   route: string;
   title: string;
+  englishTitle: string | null;
+  donghua: boolean;
   status: ShowStatus;
   totalEpisodes: number;
   coverUrl: string | null;
@@ -48,6 +50,8 @@ export type SyncRunDoc = {
 const showSchema = new Schema<ShowDoc>({
   route: { type: String, required: true, unique: true },
   title: { type: String, required: true },
+  englishTitle: { type: String, default: null },
+  donghua: { type: Boolean, default: false },
   status: { type: String, required: true, enum: SHOW_STATUSES },
   totalEpisodes: { type: Number, required: true },
   coverUrl: { type: String, default: null },

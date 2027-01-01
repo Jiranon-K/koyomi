@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { seriousViolations } from "./axe";
 import { renameShowBehindTheServer, syncSchedule } from "./schedule";
 
 test.beforeEach(async ({ request }) => {
@@ -178,3 +179,53 @@ test("keyboard focus on a tile is not hidden under the day links", async ({ page
   const button = await follow.boundingBox();
   expect(button?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
 });
+
+test("a visitor finds a show by either title and narrows the week by origin", async ({ page }) => {
+  await page.goto("/schedule");
+  const search = page.getByRole("searchbox", { name: "Find a show" });
+  const origins = page.getByRole("group", { name: "Filter by origin" });
+  const days = page.getByRole("navigation", { name: "Jump to a day" });
+  const tiles = page.getByRole("region").getByRole("listitem");
+  const status = page.getByRole("search").locator("xpath=following-sibling::*[@role='status']");
+
+  await expect(tiles).toHaveCount(5);
+  await expect(status).toHaveText("5 episodes this week");
+
+  for (const query of ["lighthouse keepers", "salt starlight"]) {
+    await search.fill(query);
+    await expect(tiles).toHaveText([/The Lighthouse Keeper's Daughter.*Salt and Starlight/]);
+  }
+  await expect(status).toHaveText("Showing 1 of 5 episodes");
+  await expect(page.getByRole("region")).toHaveCount(1);
+  await expect(days.getByRole("link", { disabled: true })).toHaveCount(6);
+
+  await origins.getByRole("button", { name: "Donghua 0" }).click();
+  await expect(tiles).toHaveCount(0);
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("region")).toHaveCount(7);
+
+  const donghua = origins.getByRole("button", { name: "Donghua 1" });
+  await donghua.click();
+  await expect(donghua).toHaveAttribute("aria-pressed", "true");
+  await expect(tiles).toHaveText([/The Ninth Platform.*Donghua/]);
+});
+
+for (const theme of ["light", "dark"]) {
+  test(`a filtered week has no serious accessibility violations in the ${theme} theme`, async ({
+    page,
+  }) => {
+    await page.addInitScript((stored) => window.localStorage.setItem("theme", stored), theme);
+    await page.goto("/schedule");
+    const search = page.getByRole("searchbox", { name: "Find a show" });
+
+    await search.fill("ninth");
+    await expect(page.getByRole("region")).toHaveCount(1);
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await search.fill("no such show");
+    await expect(page.getByText("No show matches.")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+}

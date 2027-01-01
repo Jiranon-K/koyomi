@@ -1,5 +1,5 @@
 import { dayWindowOf, formatAirTime, formatUntil, formatWeekday } from "./day-window";
-import { episodeLabel } from "./episode-label";
+import { episodeLabel, showTitles } from "./episode-label";
 import type { WallEntry } from "./wall";
 
 type UpNextProps = { entry: WallEntry; now: Date; today: string; action?: React.ReactNode };
@@ -7,6 +7,7 @@ type UpNextProps = { entry: WallEntry; now: Date; today: string; action?: React.
 export function UpNext({ entry, now, today, action }: UpNextProps) {
   const airAt = new Date(entry.airAt);
   const day = dayWindowOf(airAt).day;
+  const { main, other } = showTitles(entry);
 
   return (
     <div role="group" aria-labelledby="up-next" className="mt-8 border-t border-foreground pt-4">
@@ -26,8 +27,9 @@ export function UpNext({ entry, now, today, action }: UpNextProps) {
         >
           {formatAirTime(airAt)}
         </time>
-        <span className="font-display text-3xl leading-tight">{entry.title}</span>
+        <span className="font-display text-3xl leading-tight">{main}</span>
       </p>
+      {other ? <p className="mt-2 text-sm text-muted-foreground">{other}</p> : null}
       <div className="mt-4 flex items-center gap-4">
         <span className="text-sm text-muted-foreground">{episodeLabel(entry)}</span>
         {action}

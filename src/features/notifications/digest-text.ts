@@ -1,5 +1,5 @@
 import { formatAirTime } from "@/features/schedule/day-window";
-import { delayNote, episodeLabel } from "@/features/schedule/episode-label";
+import { delayNote, episodeLabel, showTitles } from "@/features/schedule/episode-label";
 import type { ScheduleEntry } from "@/features/schedule/service";
 
 export const AIRING_TODAY_HEADING = "Airing today (Thai time):";
@@ -35,7 +35,7 @@ function delayedMark(entry: ScheduleEntry): string {
 
 export function episodeLine(entry: ScheduleEntry): string {
   const time = formatAirTime(new Date(entry.airAt));
-  return `${time} ${entry.title}, ${plainEpisodeLabel(entry)}${delayedMark(entry)}`;
+  return `${time} ${showTitles(entry).main}, ${plainEpisodeLabel(entry)}${delayedMark(entry)}`;
 }
 
 export function digestText(entries: readonly ScheduleEntry[], dashboardUrl: string): string {

@@ -46,6 +46,8 @@ describe("parseTimetable", () => {
       show: {
         route: "lantern-street-diaries",
         title: "Lantern Street Diaries",
+        englishTitle: null,
+        donghua: false,
         status: "ongoing",
         totalEpisodes: 12,
         coverUrl:
@@ -134,6 +136,27 @@ describe("parseTimetable", () => {
     expect(episodes[0]?.show).toMatchObject({ route: "odd-cover", coverUrl: null });
   });
 
+  it.each([
+    ["another English title", { english: " Paper Moon " }, "Paper Moon"],
+    ["the same title in another case", { english: "KAMI NO TSUKI" }, null],
+    ["an empty English title", { english: "" }, null],
+    ["no English title", {}, null],
+    ["a value that is no text", { english: 42 }, null],
+  ])("reads the English title from %s", (_, fields, englishTitle) => {
+    const { episodes, skipped } = parseTimetable([
+      {
+        title: "Kami no Tsuki",
+        route: "kami-no-tsuki",
+        episodeDate: "2026-10-04T16:00:00Z",
+        episodeNumber: 2,
+        ...fields,
+      },
+    ]);
+
+    expect(skipped).toBe(0);
+    expect(episodes[0]?.show).toMatchObject({ englishTitle, donghua: false });
+  });
+
   it("rejects a body that is not a list", () => {
     expect(() => parseTimetable({ message: "nope" })).toThrow(ScheduleSourceError);
   });
@@ -174,6 +197,13 @@ describe("parseTimetable on a week recorded from the real API", () => {
         `https://img.animeschedule.net/production/assets/public/img/${entry.imageVersionRoute}`,
       );
     }
+  });
+
+  it("tells donghua from anime as the API does", () => {
+    const donghua = new Map(episodes.map((episode) => [episode.show.route, episode.show.donghua]));
+
+    expect(new Set(donghua.values())).toEqual(new Set([true, false]));
+    for (const entry of recorded) expect(donghua.get(entry.route)).toBe(entry.donghua);
   });
 
   it("recognises every show status the API sends", () => {

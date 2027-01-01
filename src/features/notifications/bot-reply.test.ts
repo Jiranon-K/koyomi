@@ -176,7 +176,7 @@ describe("the bot's answer to `today`", () => {
     });
 
     expect(replies.map((reply) => reply.text)).toEqual([
-      "Airing today (Thai time):\n23:00 Salt and Starlight, episode 7 (delayed: Delayed one week)",
+      "Airing today (Thai time):\n23:00 The Lighthouse Keeper's Daughter, episode 7 (delayed: Delayed one week)",
     ]);
   });
 });
@@ -195,7 +195,7 @@ describe("the bot's answer to `week`", () => {
         "00:30 Clockwork Orchard, episode 3",
         "",
         "Sunday 4 Oct",
-        "23:00 Salt and Starlight, episode 7 (delayed: Delayed one week)",
+        "23:00 The Lighthouse Keeper's Daughter, episode 7 (delayed: Delayed one week)",
         "",
         "Friday 9 Oct",
         "05:00 Moss and Thunder, episode 1",
