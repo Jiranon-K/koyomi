@@ -180,6 +180,20 @@ describe("myWeek", () => {
     expect(week.days.every((day) => day.entries.length === 0)).toBe(true);
   });
 
+  it("lists shows by their English title when they have one, in that order", async () => {
+    await followShow(ADA, "salt-and-starlight");
+    await followShow(ADA, "the-ninth-platform");
+    await followShow(ADA, "moss-and-thunder");
+
+    const week = await myWeek(ADA, NOW);
+
+    expect(week.following.map((show) => show.title)).toEqual([
+      "Moss and Thunder",
+      "The Lighthouse Keeper's Daughter",
+      "The Ninth Platform",
+    ]);
+  });
+
   it("keeps a finished show in the week while its last episode is still to come", async () => {
     await followShow(ADA, "lantern-street-diaries");
     await Show.updateOne({ route: "lantern-street-diaries" }, { $set: { status: "finished" } });

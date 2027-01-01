@@ -7,6 +7,8 @@ export type FakeScenario = (typeof FAKE_SCENARIOS)[number];
 type Slot = {
   route: string;
   title: string;
+  englishTitle?: string;
+  donghua?: true;
   status: ShowStatus;
   totalEpisodes: number;
   episodeNumber: number;
@@ -40,6 +42,7 @@ const SLOTS: Slot[] = [
   {
     route: "salt-and-starlight",
     title: "Salt and Starlight",
+    englishTitle: "The Lighthouse Keeper's Daughter",
     status: "delayed",
     totalEpisodes: 12,
     episodeNumber: 7,
@@ -50,6 +53,7 @@ const SLOTS: Slot[] = [
   {
     route: "the-ninth-platform",
     title: "The Ninth Platform",
+    donghua: true,
     status: "ongoing",
     totalEpisodes: 0,
     episodeNumber: 2,
@@ -106,6 +110,8 @@ export function createFakeSource(scenario: FakeScenario = "base"): ScheduleSourc
           show: {
             route: slot.route,
             title: slot.title,
+            englishTitle: slot.englishTitle ?? null,
+            donghua: slot.donghua ?? false,
             status: newlyDelayed ? "delayed" : slot.status,
             totalEpisodes: slot.totalEpisodes,
             coverUrl: slot.noCover ? null : `${COVER_FOLDER}/${slot.route}.png`,

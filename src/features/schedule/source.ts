@@ -4,6 +4,8 @@ export type ShowStatus = (typeof SHOW_STATUSES)[number];
 export type SourceShow = {
   route: string;
   title: string;
+  englishTitle: string | null;
+  donghua: boolean;
   status: ShowStatus;
   totalEpisodes: number;
   coverUrl: string | null;

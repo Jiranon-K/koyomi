@@ -33,6 +33,8 @@ const count = z.number().int().nonnegative().optional().default(0);
 const timetableEntry = z.object({
   route: z.string().min(1),
   title: z.string().min(1),
+  english: z.string().catch(""),
+  donghua: z.boolean().catch(false),
   status: z.string().optional().default(""),
   episodeDate: datetime,
   episodeNumber: z.number().int().nonnegative(),
@@ -47,6 +49,11 @@ const timetableEntry = z.object({
 
 function coverUrlOf(path: string): string | null {
   return COVER_PATH.test(path) ? `${COVER_BASE_URL}${path}` : null;
+}
+
+function englishTitleOf(title: string, english: string): string | null {
+  const trimmed = english.trim();
+  return trimmed && trimmed.toLowerCase() !== title.trim().toLowerCase() ? trimmed : null;
 }
 
 function showStatus(status: string): ShowStatus {
@@ -66,6 +73,8 @@ function toEpisode(entry: z.output<typeof timetableEntry>): SourceEpisode | null
     show: {
       route: entry.route,
       title: entry.title,
+      englishTitle: englishTitleOf(entry.title, entry.english),
+      donghua: entry.donghua,
       status: showStatus(entry.status),
       totalEpisodes: entry.episodes,
       coverUrl: coverUrlOf(entry.imageVersionRoute),

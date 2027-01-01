@@ -12,6 +12,8 @@ import {
 export type ScheduleEntry = {
   showRoute: string;
   title: string;
+  englishTitle: string | null;
+  donghua: boolean;
   coverUrl: string | null;
   episodeNumber: number;
   firstEpisodeNumber: number | null;
@@ -150,7 +152,7 @@ export async function episodesBetween(
     .lean();
   const findShows = (routes: readonly string[]) =>
     Show.find({ route: { $in: routes } })
-      .select({ route: 1, title: 1, coverUrl: 1 })
+      .select({ route: 1, title: 1, englishTitle: 1, donghua: 1, coverUrl: 1 })
       .lean();
 
   let episodes: Awaited<typeof findEpisodes>;
@@ -168,6 +170,8 @@ export async function episodesBetween(
     return {
       showRoute: episode.showRoute,
       title: show?.title ?? episode.showRoute,
+      englishTitle: show?.englishTitle ?? null,
+      donghua: show?.donghua ?? false,
       coverUrl: show?.coverUrl ?? null,
       episodeNumber: episode.episodeNumber,
       firstEpisodeNumber: episode.firstEpisodeNumber,

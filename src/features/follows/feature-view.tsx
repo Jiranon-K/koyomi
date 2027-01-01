@@ -13,7 +13,7 @@ import {
   dayLabel,
   dayLabelShort,
 } from "@/features/schedule/day-window";
-import { entryKey, episodeLabel } from "@/features/schedule/episode-label";
+import { entryKey, episodeLabel, showTitles } from "@/features/schedule/episode-label";
 import { Cover } from "@/features/schedule/poster-wall";
 import type { Wall, WallEntry } from "@/features/schedule/wall";
 
@@ -37,6 +37,8 @@ function tileNote(entry: WallEntry): string {
 }
 
 function MiniTile({ entry, delay }: { entry: WallEntry; delay: number }) {
+  const title = showTitles(entry).main;
+
   return (
     <li>
       <MaskReveal
@@ -44,7 +46,7 @@ function MiniTile({ entry, delay }: { entry: WallEntry; delay: number }) {
         delay={delay}
         className="aspect-[2/3] overflow-hidden border border-foreground bg-muted"
       >
-        <Cover entry={entry} sizes="160px" greyscale={entry.aired} />
+        <Cover entry={{ coverUrl: entry.coverUrl, title }} sizes="160px" greyscale={entry.aired} />
         <time
           dateTime={entry.airAt}
           className={cn(
@@ -55,7 +57,7 @@ function MiniTile({ entry, delay }: { entry: WallEntry; delay: number }) {
           {airTime(entry)}
         </time>
       </MaskReveal>
-      <p className="mt-1.5 line-clamp-2 text-sm leading-snug">{entry.title}</p>
+      <p className="mt-1.5 line-clamp-2 text-sm leading-snug">{title}</p>
       <p className="text-xs text-muted-foreground">{tileNote(entry)}</p>
     </li>
   );
@@ -76,6 +78,7 @@ function Feature({ entry, now, today }: { entry: WallEntry; now: Date; today: st
   const airAt = new Date(entry.airAt);
   const day = dayWindowOf(airAt).day;
   const dayName = dayLabel(day, today);
+  const title = showTitles(entry).main;
 
   return (
     <section
@@ -89,7 +92,11 @@ function Feature({ entry, now, today }: { entry: WallEntry; now: Date; today: st
         Up next ／ {dayName}
       </p>
       <Curtain className="aspect-[2/3] max-h-[70vh] w-full border border-foreground bg-muted">
-        <Cover entry={entry} sizes="(min-width: 768px) 40vw, 100vw" eager />
+        <Cover
+          entry={{ coverUrl: entry.coverUrl, title }}
+          sizes="(min-width: 768px) 40vw, 100vw"
+          eager
+        />
       </Curtain>
       <div className="flex flex-col justify-end">
         <Reveal delay={0.5}>
@@ -108,7 +115,7 @@ function Feature({ entry, now, today }: { entry: WallEntry; now: Date; today: st
           id="feature-title"
           className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl lg:text-6xl"
         >
-          <LineReveal delay={0.5}>{entry.title}</LineReveal>
+          <LineReveal delay={0.5}>{title}</LineReveal>
         </h2>
         <Reveal delay={0.7}>
           <p className="mt-4 text-muted-foreground">

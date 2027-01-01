@@ -1,4 +1,5 @@
 import { weekRange } from "@/features/schedule/day-window";
+import { showTitles } from "@/features/schedule/episode-label";
 import { Episode, Show } from "@/features/schedule/model";
 import {
   episodesBetween,
@@ -82,7 +83,7 @@ export async function myWeek(userId: string, now: Date = new Date()): Promise<My
   const [entries, shows, stillToAir, lastSync] = await Promise.all([
     episodesBetween(start, end, routes),
     Show.find({ route: { $in: routes } })
-      .select({ route: 1, title: 1, coverUrl: 1, status: 1, lastSeenAt: 1 })
+      .select({ route: 1, title: 1, englishTitle: 1, coverUrl: 1, status: 1, lastSeenAt: 1 })
       .lean(),
     Episode.distinct("showRoute", { showRoute: { $in: routes }, airAt: { $gte: now } }),
     lastSyncRun("success"),
@@ -91,12 +92,17 @@ export async function myWeek(userId: string, now: Date = new Date()): Promise<My
   const upcoming = new Set(stillToAir);
   const following: FollowedShow[] = [];
   const finished: FollowedShow[] = [];
-  for (const show of shows.sort((a, b) => a.title.localeCompare(b.title))) {
+  for (const show of shows) {
     const ended =
       show.status === "finished" || (lastSync !== null && show.lastSeenAt < lastSync.startedAt);
     const list = ended && !upcoming.has(show.route) ? finished : following;
-    list.push({ route: show.route, title: show.title, coverUrl: show.coverUrl ?? null });
+    list.push({ route: show.route, title: showTitles(show).main, coverUrl: show.coverUrl ?? null });
   }
 
-  return { days: scheduleDays(entries, now), following, finished };
+  const byTitle = (a: FollowedShow, b: FollowedShow) => a.title.localeCompare(b.title);
+  return {
+    days: scheduleDays(entries, now),
+    following: following.sort(byTitle),
+    finished: finished.sort(byTitle),
+  };
 }

@@ -481,7 +481,7 @@ describe("sendDigest", () => {
     );
 
     expect(pushed[0]?.text).toContain(
-      "23:00 Salt and Starlight, episode 7 (delayed: Delayed one week)",
+      "23:00 The Lighthouse Keeper's Daughter, episode 7 (delayed: Delayed one week)",
     );
   });
 });

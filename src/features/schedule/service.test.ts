@@ -13,6 +13,7 @@ const saved = { ...process.env };
 
 let server: MongoMemoryServer;
 
+const ENGLISH_TITLE = "Diaries of Lantern Street";
 const COVER = "https://covers.example/lantern-street-diaries.jpg";
 
 function episode(
@@ -23,6 +24,8 @@ function episode(
     show: {
       route,
       title: "Lantern Street Diaries",
+      englishTitle: ENGLISH_TITLE,
+      donghua: true,
       status: "ongoing",
       totalEpisodes: 12,
       coverUrl,
@@ -224,6 +227,8 @@ describe("episodesBetween", () => {
     expect(entries[0]).toEqual({
       showRoute: "lantern-street-diaries",
       title: "Lantern Street Diaries",
+      englishTitle: ENGLISH_TITLE,
+      donghua: true,
       coverUrl: COVER,
       episodeNumber: 2,
       firstEpisodeNumber: null,
@@ -253,6 +258,19 @@ describe("episodesBetween", () => {
 
     expect(before[0]?.coverUrl).toBeNull();
     expect(after[0]?.coverUrl).toBe(COVER);
+  });
+
+  it("gives a show stored before English titles existed its title and origin at the next sync", async () => {
+    const today = dayWindowOf(NOW);
+    await syncSchedule(sourceOf([episode()]), NOW);
+    await Show.collection.updateMany({}, { $unset: { englishTitle: "", donghua: "" } });
+
+    const before = await episodesBetween(today.start, today.end);
+    await syncSchedule(sourceOf([episode()]), new Date(NOW.getTime() + 60_000));
+    const after = await episodesBetween(today.start, today.end);
+
+    expect(before[0]).toMatchObject({ englishTitle: null, donghua: false });
+    expect(after[0]).toMatchObject({ englishTitle: ENGLISH_TITLE, donghua: true });
   });
 
   it("returns the cover when the read is limited to some shows", async () => {
