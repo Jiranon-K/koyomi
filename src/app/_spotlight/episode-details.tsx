@@ -51,14 +51,14 @@ export function EpisodeDetails({
         {details.map((detail) => (
           <div
             key={detail.term}
-            className="flex items-baseline justify-between gap-4 border-b border-border py-3"
+            className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-3"
           >
             <dt className="label-mono font-medium text-muted-foreground">{detail.term}</dt>
-            <dd className="text-right">{detail.value}</dd>
+            <dd className="ms-auto text-right wrap-anywhere">{detail.value}</dd>
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-3 [&_a]:flex-1">
         <Button asChild size="lg">
           <Link href={primary.href}>{primary.label}</Link>
         </Button>
