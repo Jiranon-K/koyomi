@@ -33,17 +33,17 @@ export function SideDrawer({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-scrim/60" />
         <Dialog.Content
-          className={`fixed inset-y-0 z-50 flex w-[min(100%,26rem)] flex-col gap-6 overflow-y-auto border-foreground bg-background p-6 text-foreground outline-none motion-safe:duration-200 sm:p-8 motion-safe:data-open:animate-in motion-safe:data-closed:animate-out ${SIDE_CLASS[side]}`}
+          className={`fixed inset-y-0 z-50 flex w-full max-w-[26rem] flex-col gap-5 overflow-y-auto overscroll-contain border-foreground bg-background pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-[max(1.5rem,env(safe-area-inset-bottom))] pl-[max(1.25rem,env(safe-area-inset-left))] text-foreground outline-none motion-safe:duration-200 sm:gap-6 motion-safe:data-open:animate-in motion-safe:data-closed:animate-out ${SIDE_CLASS[side]}`}
         >
           <div className="flex items-start justify-between gap-4 border-b border-foreground pb-5">
-            <div>
+            <div className="min-w-0 wrap-anywhere">
               <p className="label-mono font-medium text-primary">{label}</p>
               <Dialog.Title className="mt-3 font-display text-4xl leading-[0.95] font-normal tracking-[-0.035em]">
                 {title}
               </Dialog.Title>
             </div>
             <Dialog.Close asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Close">
+              <Button variant="ghost" size="icon-lg" aria-label="Close">
                 <XIcon />
               </Button>
             </Dialog.Close>

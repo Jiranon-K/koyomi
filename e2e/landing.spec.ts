@@ -55,3 +55,41 @@ test("a broken schedule cover restores the complete preview", async ({ page }) =
   await expect(page.getByRole("dialog")).toContainText("Fictional preview");
   await expect(page.getByRole("dialog")).toContainText("20:00");
 });
+
+test("spotlight controls remain reachable across portrait, landscape and wide screens", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const details = page.getByRole("button", { name: /episode details/i });
+  const menu = page.getByRole("button", { name: /menu/i });
+  for (const [width, height] of [
+    [320, 1150],
+    [320, 568],
+    [844, 390],
+    [768, 1024],
+    [1440, 900],
+    [3440, 1440],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    for (const control of [details, menu]) {
+      await expect(control).toBeInViewport({ ratio: 1 });
+      await control.click({ trial: true });
+    }
+  }
+});
+
+test("episode details stay usable when rotating a phone with the drawer open", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /episode details/i }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer).toBeVisible();
+  await page.setViewportSize({ width: 568, height: 320 });
+  expect(await drawer.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await drawer.getByRole("link", { name: "See this week" }).click({ trial: true });
+  await drawer.getByRole("button", { name: "Close" }).click();
+  await expect(drawer).toBeHidden();
+});

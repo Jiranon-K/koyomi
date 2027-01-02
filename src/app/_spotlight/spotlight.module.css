@@ -2,7 +2,6 @@
 .pinLayer {
   position: absolute;
   inset: 0;
-  container-type: size;
 }
 
 .art {
@@ -11,20 +10,9 @@
 }
 
 .pinLayer {
+  container-type: size;
   z-index: 1;
   pointer-events: none;
-}
-
-.stage {
-  --focus-x: 0.4;
-  --focus-y: 0.35;
-  --stage-width: max(100cqw, 160cqh);
-  --stage-height: max(100cqh, 62.5cqw);
-  position: absolute;
-  left: calc((100cqw - var(--stage-width)) * var(--focus-x));
-  top: calc((100cqh - var(--stage-height)) * var(--focus-y));
-  width: var(--stage-width);
-  height: var(--stage-height);
 }
 
 .shade {
@@ -32,16 +20,18 @@
   inset: 0;
   z-index: -1;
   background: linear-gradient(
-    transparent 40%,
-    color-mix(in oklab, var(--scrim) 65%, transparent) 64%,
+    transparent 34%,
+    color-mix(in oklab, var(--scrim) 65%, transparent) 58%,
     color-mix(in oklab, var(--scrim) 98%, transparent)
   );
 }
 
 .pin {
   position: absolute;
-  left: calc(29.5% - 18px);
-  top: calc(29.4% - 79px);
+  left: max(1rem, min(29.5cqw, 40cqw - 16.8cqh) - 18px);
+  --pin-top: 4.75rem;
+  top: max(var(--pin-top), min(29.4cqh, 35cqh - 3.5cqw) - 83px);
+  min-height: 44px;
   display: flex;
   align-items: center;
   pointer-events: auto;
@@ -60,7 +50,7 @@
   content: "";
   position: absolute;
   left: 17px;
-  top: 36px;
+  top: 40px;
   height: 40px;
   border-left: 1px solid var(--scrim-foreground);
 }
@@ -69,7 +59,7 @@
   content: "";
   position: absolute;
   left: 13px;
-  top: 74px;
+  top: 78px;
   width: 9px;
   height: 9px;
   border-radius: 100%;
@@ -77,6 +67,11 @@
   box-shadow: 0 0 0 5px color-mix(in oklab, var(--scrim-foreground) 40%, transparent);
 }
 
+@media (min-width: 48rem) {
+  .pin {
+    --pin-top: 7rem;
+  }
+}
 @media (min-width: 64rem) {
   .shade {
     background: linear-gradient(
@@ -92,5 +87,9 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(transparent 32%, rgb(0 0 0 / 20%) 48%, rgb(0 0 0 / 88%) 100%);
+  background: linear-gradient(
+    transparent 32%,
+    color-mix(in oklab, var(--scrim) 20%, transparent) 48%,
+    color-mix(in oklab, var(--scrim) 88%, transparent) 100%
+  );
 }

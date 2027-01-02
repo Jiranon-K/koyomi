@@ -17,7 +17,7 @@ export function SiteMenu({ links }: { links: NavLink[] }) {
       trigger={
         <button
           type="button"
-          className="flex items-center gap-3 font-medium uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-h-11 items-center gap-3 font-medium uppercase outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           Menu
           <span aria-hidden className="h-2.5 w-[29px] border-y-[1.5px] border-current" />
@@ -39,7 +39,7 @@ export function SiteMenu({ links }: { links: NavLink[] }) {
           ))}
         </ul>
       </nav>
-      <div className="flex items-center justify-between border-y border-foreground py-3">
+      <div className="flex items-center justify-between border-y border-foreground py-2 [&_button]:size-11">
         <span className="label-mono font-medium">Theme</span>
         <ThemeToggle />
       </div>
